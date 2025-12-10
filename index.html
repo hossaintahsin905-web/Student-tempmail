@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduConnect - Student Temp Mail</title>
+    <!-- ফন্ট আইকন ব্যবহারের জন্য -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* CSS ডিজাইন - একাডেমিক থিম */
+        :root {
+            --primary-color: #1a237e; /* গাঢ় নীল (একাডেমিক কালার) */
+            --accent-color: #ffca28; /* গোল্ডেন */
+            --bg-color: #f4f6f8;
+            --white: #ffffff;
+            --text-dark: #2c3e50;
+            --text-light: #546e7a;
+        }
+
+        body {
+            font-family: 'Roboto', 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            background: var(--white);
+            width: 100%;
+            max-width: 700px;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin: 20px;
+        }
+
+        /* হেডার ডিজাইন */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), #283593);
+            color: var(--white);
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .header p {
+            margin: 5px 0 0;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            background: var(--accent-color);
+            color: var(--primary-color);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        /* ইমেইল বক্স */
+        .email-box-wrapper {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .email-display {
+            background: #e8eaf6;
+            border: 2px solid #c5cae9;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            word-break: break-all;
+            position: relative;
+        }
+
+        /* বাটন ডিজাইন */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-copy {
+            background-color: var(--text-dark);
+            color: var(--white);
+        }
+
+        .btn-new {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* ইনবক্স এরিয়া */
+        .inbox-section {
+            background: #fff;
+            border-top: 1px solid #eee;
+            padding: 0;
+        }
+
+        .inbox-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .inbox-header h3 {
+            margin: 0;
+            color: var(--text-dark);
+            font-size: 18px;
+        }
+
+        .loader {
+            font-size: 12px;
+            color: var(--primary-color);
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0.5; }
+        }
+
+        /* ইমেইল লিস্ট */
+        #mail-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .mail-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .mail-item:hover {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .mail-sender {
+            font-weight: 700;
+            color: var(--text-dark);
+            font-size: 14px;
+        }
+
+        .mail-subject {
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        .mail-time {
+            font-size: 11px;
+            color: #999;
+            align-self: flex-end;
+        }
+
+        /* মেসেজ পড়ার ভিউ */
+        #message-viewer {
+            display: none;
+            padding: 20px;
+            background: #fff;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-top-bar {
+            margin-bottom: 20px;
+        }
+
+        .btn-back {
+            background: #e0e0e0;
+            color: #333;
+            padding: 8px 15px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .full-email-subject {
+            font-size: 20px;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .full-email-body {
+            line-height: 1.6;
+            color: #333;
+            overflow-x: auto;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        /* স্ক্রলবার ডিজাইন */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div style="font-size: 40px; margin-bottom: 10px;">🎓</div>
+        <h1>EduConnect Mail</h1>
+        <p>ছাত্র-ছাত্রীদের জন্য নিরাপদ অস্থায়ী ইমেইল সেবা</p>
+        <span class="status-badge"><i class="fas fa-wifi"></i> সার্ভার লাইভ</span>
+    </div>
+
+    <div class="email-box-wrapper">
+        <label style="font-size: 12px; color: #666; display: block; margin-bottom: 5px; text-align: left;">আপনার টেম্পোরারি ইমেইল এড্রেস:</label>
+        <div class="email-display" id="current-email">
+            <i class="fas fa-spinner fa-spin"></i> জেনারেট হচ্ছে...
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-copy" onclick="copyToClipboard()">
+                <i class="fas fa-copy"></i> কপি করুন
+            </button>
+            <button class="btn btn-new" onclick="createNewEmail()">
+                <i class="fas fa-sync-alt"></i> নতুন এড্রেস
+            </button>
+        </div>
+    </div>
+
+    <div class="inbox-section">
+        <div class="inbox-header">
+            <h3><i class="fas fa-envelope"></i> ইনবক্স</h3>
+            <span class="loader" id="refresh-indicator"><i class="fas fa-circle-notch fa-spin"></i> অটো রিফ্রেশ হচ্ছে</span>
+        </div>
+
+        <!-- ইমেইল লিস্ট -->
+        <ul id="mail-list">
+            <li style="text-align: center; padding: 40px; color: #999;">
+                <i class="far fa-envelope-open" style="font-size: 30px; margin-bottom: 10px; display: block;"></i>
+                কোনো মেইল আসেনি
+            </li>
+        </ul>
+
+        <!-- মেইল পড়ার অংশ -->
+        <div id="message-viewer">
+            <div class="msg-top-bar">
+                <button class="btn-back" onclick="showInbox()"><i class="fas fa-arrow-left"></i> ইনবক্সে ফিরুন</button>
+            </div>
+            <h2 id="view-subject" class="full-email-subject"></h2>
+            <div style="font-size: 12px; color: #666; margin-bottom: 10px;">
+                প্রেরক: <span id="view-sender" style="font-weight: bold;"></span> <br>
+                তারিখ: <span id="view-date"></span>
+            </div>
+            <div id="view-body" class="full-email-body"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // কনফিগারেশন
+    const API_URL = 'https://www.1secmail.com/api/v1/';
+    let userLogin = '';
+    let userDomain = '';
+    let checkInterval;
+
+    // ১. ইমেইল জেনারেট ফাংশন
+    async function createNewEmail() {
+        const emailDisplay = document.getElementById('current-email');
+        const mailList = document.getElementById('mail-list');
+        
+        emailDisplay.innerHTML = '<i class="fas fa-spinner fa-spin"></i> প্রসেসিং...';
+        showInbox(); // ইনবক্স ভিউতে রিসেট করুন
+
+        try {
+            // র্যান্ডম ইমেইল জেনারেট API কল
+            const res = await fetch(`${API_URL}?action=genRandomMailbox&count=1`);
+            const data = await res.json();
+            
+            const fullEmail = data[0];
+            [userLogin, userDomain] = fullEmail.split('@');
+            
+            emailDisplay.innerText = fullEmail;
+            
+            // ইনবক্স ক্লিয়ার করুন
+            mailList.innerHTML = `
+                <li style="text-align: center; padding: 40px; color: #999;">
+                    <i class="far fa-envelope-open" style="font-size: 30px; margin-bottom: 10px; display: block;"></i>
+                    ইনবক্স প্রস্তুত... মেইলের অপেক্ষায়
+                </li>`;
+
+            // পুরানো টাইমার বন্ধ করে নতুন টাইমার চালু
+            clearInterval(checkInterval);
+            checkMessages(); // সাথে সাথে একবার চেক
+            checkInterval = setInterval(checkMessages, 5000); // প্রতি ৫ সেকেন্ডে চেক
+
+        } catch (error) {
+            emailDisplay.innerText = "Error! Check Internet.";
+            console.error(error);
+        }
+    }
+
+    // ২. মেসেজ চেক ফাংশন
+    async function checkMessages() {
+        if (!userLogin) return;
+
+        try {
+            const res = await fetch(`${API_URL}?action=getMessages&login=${userLogin}&domain=${userDomain}`);
+            const messages = await res.json();
+            
+            const mailList = document.getElementById('mail-list');
+            
+            if (messages.length > 0) {
+                // মেইল থাকলে লিস্ট আপডেট করুন
+                let listHtml = '';
+                messages.forEach(msg => {
+                    listHtml += `
+                        <li class="mail-item" onclick="openMail(${msg.id})">
+                            <div class="mail-sender">${msg.from}</div>
+                            <div class="mail-subject">${msg.subject}</div>
+                            <div class="mail-time">${msg.date}</div>
+                        </li>
+                    `;
+                });
+                mailList.innerHTML = listHtml;
+            }
+        } catch (error) {
+            console.error("Inbox Check Failed", error);
+        }
+    }
+
+    // ৩. মেইল ওপেন করার ফাংশন
+    async function openMail(id) {
+        document.getElementById('mail-list').style.display = 'none';
+        const viewer = document.getElementById('message-viewer');
+        viewer.style.display = 'block';
+        
+        document.getElementById('view-body').innerHTML = '<div style="text-align:center; padding:20px;"><i class="fas fa-spinner fa-spin"></i> মেইল লোড হচ্ছে...</div>';
+
+        try {
+            const res = await fetch(`${API_URL}?action=readMessage&login=${userLogin}&domain=${userDomain}&id=${id}`);
+            const data = await res.json();
+
+            document.getElementById('view-subject').innerText = data.subject;
+            document.getElementById('view-sender').innerText = data.from;
+            document.getElementById('view-date').innerText = data.date;
+            
+            // HTML বডি থাকলে সেটা, না হলে টেক্সট বডি দেখাবে
+            document.getElementById('view-body').innerHTML = data.htmlBody || `<pre>${data.body}</pre>`;
+
+        } catch (error) {
+            document.getElementById('view-body').innerText = "মেইল ওপেন করতে সমস্যা হয়েছে।";
+        }
+    }
+
+    // ৪. ইনবক্সে ফিরে আসার ফাংশন
+    function showInbox() {
+        document.getElementById('message-viewer').style.display = 'none';
+        document.getElementById('mail-list').style.display = 'block';
+    }
+
+    // ৫. কপি ফাংশন
+    function copyToClipboard() {
+        const emailText = document.getElementById('current-email').innerText;
+        if(emailText.includes('@')) {
+            navigator.clipboard.writeText(emailText).then(() => {
+                alert('ইমেইল কপি হয়েছে!');
+            });
+        }
+    }
+
+    // অ্যাপ লোড হলে অটোমেটিক ইমেইল তৈরি
+    window.onload = createNewEmail;
+
+</script>
+
+</body>
+</html>
